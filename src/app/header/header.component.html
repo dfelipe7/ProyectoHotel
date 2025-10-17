@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/dashboard">Hotel App</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Inicio</a>
+        </li>
+        <li class="nav-item" *ngIf="isLoggedIn">
+          <a class="nav-link" routerLink="/planilla-diaria" routerLinkActive="active">Planilla diaria</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdmin">
+          <a class="nav-link" routerLink="/historial-planillas" routerLinkActive="active">Historial</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdmin">
+          <a class="nav-link" routerLink="/pagos-gastos" routerLinkActive="active">Pagos y gastos</a>
+        </li>
+        <li class="nav-item" *ngIf="isLoggedIn">
+          <a class="nav-link" routerLink="/turnos-vigilancia" routerLinkActive="active">Turnos</a>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-light ms-2 d-flex align-items-center" (click)="authAction()">
+            <i *ngIf="!isLoggedIn" class="bi bi-box-arrow-in-right me-1"></i>
+            <i *ngIf="isLoggedIn" class="bi bi-box-arrow-right me-1"></i>
+            {{ isLoggedIn ? 'Cerrar sesión' : 'Iniciar sesión' }}
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,144 @@
+<div class="container my-4">
+  <h2 class="mb-4 text-center">Registro Diario de Clientes</h2>
+
+  <!-- Sección para crear planilla -->
+  <div *ngIf="!planillaCreada" class="card p-3 mb-4 shadow-sm">
+    <h4>Crear nueva planilla</h4>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Vigilante</label>
+        <input type="text" class="form-control" [(ngModel)]="datosPlanilla.vigilante" name="vigilante" />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-control" [(ngModel)]="datosPlanilla.fecha" name="fecha" />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Base entregada</label>
+        <input type="number" class="form-control" [(ngModel)]="datosPlanilla.base" name="base" />
+      </div>
+
+      <div class="col-12 text-end mt-3">
+        <button class="btn btn-success" (click)="crearPlanilla()">Crear planilla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección del formulario de clientes -->
+  <div *ngIf="planillaCreada">
+    <form #formRegistro="ngForm" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Habitación</label>
+        <select class="form-select" [(ngModel)]="nuevoCliente.habitacion" name="habitacion" required>
+          <option *ngFor="let h of habitacionesDisponibles" [value]="h">{{ h }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Nombre y Apellido</label>
+        <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nombre" name="nombre" required />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Cédula</label>
+        <input type="text" class="form-control" [(ngModel)]="nuevoCliente.cedula" name="cedula" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Placa</label>
+        <input type="text" class="form-control" [(ngModel)]="nuevoCliente.placa" name="placa" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Valor</label>
+        <input type="number" class="form-control" [(ngModel)]="nuevoCliente.valor" name="valor" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Observaciones</label>
+        <textarea class="form-control" [(ngModel)]="nuevoCliente.observaciones" name="observaciones"></textarea>
+      </div>
+
+      <div class="col-12 mt-2">
+        <label class="form-label me-3">Estado:</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" [(ngModel)]="nuevoCliente.estado" name="estado" value="reservado" id="estado-reservado">
+          <label class="form-check-label" for="estado-reservado">Reservado</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" [(ngModel)]="nuevoCliente.estado" name="estado" value="registrado" id="estado-registrado">
+          <label class="form-check-label" for="estado-registrado">Registrado</label>
+        </div>
+      </div>
+
+      <div class="col-12 mt-2">
+        <button type="button" class="btn btn-primary" (click)="registrarCliente()">
+          {{ modoEdicion ? 'Actualizar' : (nuevoCliente.estado === 'reservado' ? 'Registrar reserva' : 'Registrar cliente') }}
+        </button>
+      </div>
+    </form>
+
+    <hr class="my-4">
+
+    <!-- Tabla de clientes -->
+     <div class="table-responsive">
+
+    
+    <table class="table table-striped table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>Habitación</th>
+          <th>Nombre</th>
+          <th>Cédula</th>
+          <th>Placa</th>
+          <th>Valor</th>
+          <th>Estado</th>
+          <th>Observaciones</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of planillaDelDia?.clientes"
+            [ngClass]="{'table-warning': c.estado === 'reservado', 'table-success': c.estado === 'registrado'}">
+          <td>{{ c.habitacion }}</td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.cedula }}</td>
+          <td>{{ c.placa }}</td>
+          <td>{{ c.valor | currency:'COP' }}</td>
+          <td>{{ c.estado }}</td>
+          <td>{{ c.observaciones }}</td>
+          <td>
+            <button class="btn btn-sm btn-primary me-1" (click)="editarCliente(c)">Editar</button>
+            <button class="btn btn-sm btn-danger" (click)="eliminarCliente(c)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+     </div>
+
+    <!-- Información final de planilla -->
+    <div class="row mt-4 g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Vigilante del día</label>
+        <input type="text" class="form-control" [(ngModel)]="planillaDelDia.vigilante" name="vigilante" readonly />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-control" [(ngModel)]="planillaDelDia.fecha" name="fecha" readonly />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Base entregada</label>
+        <input type="number" class="form-control" [(ngModel)]="planillaDelDia.base" name="base" readonly />
+      </div>
+
+      <!-- 🔹 NUEVO BOTÓN: cerrar planilla -->
+      <div class="col-md-1 text-end">
+        <button class="btn btn-danger w-100" (click)="cerrarPlanilla()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

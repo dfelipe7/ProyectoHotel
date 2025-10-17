@@ -1,0 +1,120 @@
+<div class="container my-5">
+
+  <div class="text-center mb-4">
+    <h2 class="fw-bold text-primary">
+      📜 Historial de Planillas Cerradas
+    </h2>
+    <p class="text-muted">Consulta los registros de planillas finalizadas con su total diario</p>
+  </div>
+
+  <!-- 🔸 Sin planillas -->
+  <div *ngIf="historialPlanillas.length === 0 && !planillaSeleccionada" class="alert alert-warning text-center shadow-sm rounded-3">
+    No hay planillas cerradas registradas.
+  </div>
+
+  <!-- 🔸 Tabla general -->
+  <div *ngIf="!planillaSeleccionada && historialPlanillas.length > 0" class="card shadow-lg border-0 rounded-4">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-semibold mb-0">📅 Lista de planillas</h5>
+        <button class="btn btn-outline-danger btn-sm" (click)="limpiarHistorial()">
+          🗑️ Limpiar historial
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>Fecha</th>
+              <th>Vigilante</th>
+              <th>Base</th>
+              <th>Total Clientes</th>
+              <th>Total Día</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of historialPlanillas">
+              <td>{{ p.fecha }}</td>
+              <td>{{ p.vigilante }}</td>
+              <td>{{ p.base | currency:'COP' }}</td>
+              <td>{{ p.clientes.length }}</td>
+              <td class="fw-bold text-success">{{ p.total | currency:'COP' }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary px-3" (click)="verDetalles(p)">
+                  👁️ Ver detalles
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 🔸 Detalle de una planilla -->
+  <div *ngIf="planillaSeleccionada" class="card shadow-lg border-0 rounded-4 mt-4">
+    <div class="card-body">
+
+      <button class="btn btn-outline-secondary mb-3" (click)="volverAlHistorial()">
+        ← Volver al historial
+      </button>
+
+      <h4 class="fw-bold text-primary mb-3">
+        📅 Detalles de la planilla del {{ planillaSeleccionada.fecha }}
+      </h4>
+
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <p><strong>👮 Vigilante:</strong> {{ planillaSeleccionada.vigilante }}</p>
+        </div>
+        <div class="col-md-4">
+          <p><strong>🏢 Base:</strong> {{ planillaSeleccionada.base | currency:'COP' }}</p>
+        </div>
+        <div class="col-md-4">
+          <p class="text-success fw-semibold">
+            💰 Total del día: {{ planillaSeleccionada.total | currency:'COP':'symbol':'1.0-0' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table table-striped table-bordered align-middle text-center">
+          <thead class="table-dark">
+            <tr>
+              <th>Habitación</th>
+              <th>Nombre</th>
+              <th>Cédula</th>
+              <th>Placa</th>
+              <th>Valor</th>
+              <th>Estado</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of planillaSeleccionada.clientes">
+              <td>{{ c.habitacion }}</td>
+              <td>{{ c.nombre }}</td>
+              <td>{{ c.cedula }}</td>
+              <td>{{ c.placa }}</td>
+              <td>{{ c.valor | currency:'COP' }}</td>
+              <td>
+                <span [ngClass]="{
+                  'badge bg-success': c.estado === 'registrado',
+                  'badge bg-secondary': c.estado !== 'registrado'
+                }">
+                  {{ c.estado }}
+                </span>
+              </td>
+              <td>{{ c.observaciones }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
